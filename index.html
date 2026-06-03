@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Image Size Compressor</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Local image compression</p>
+          <h1>Image Size Compressor</h1>
+        </div>
+        <div class="privacy-pill">Browser-only processing · No uploads</div>
+      </header>
+
+      <section class="workspace">
+        <section class="preview-panel" aria-label="Image preview">
+          <article class="image-card source-card">
+            <div class="card-head">
+              <h2>Original Image</h2>
+              <span id="originalBadge" class="badge">Waiting for upload</span>
+            </div>
+            <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload or replace the original image">
+              <input id="fileInput" type="file" accept="image/*" multiple hidden>
+              <div class="upload-prompt" id="originalEmpty">
+                <div class="upload-mark" aria-hidden="true">+</div>
+                <div>
+                  <h2>Drop an image here</h2>
+                  <p>or click to choose one or more JPEG, PNG, WebP, or other image files</p>
+                </div>
+              </div>
+              <div class="source-image-wrap">
+                <img id="originalPreview" alt="Original image preview">
+              </div>
+            </div>
+            <dl class="stats-grid">
+              <div><dt>Size</dt><dd id="originalSize">--</dd></div>
+              <div><dt>Dimensions</dt><dd id="originalDimensions">--</dd></div>
+              <div><dt>Format</dt><dd id="originalFormat">--</dd></div>
+            </dl>
+            <div class="thumbnail-section">
+              <div class="thumbnail-head">
+                <span>Uploaded Images</span>
+                <button id="selectAllButton" type="button">Select all</button>
+              </div>
+              <div id="originalQueue" class="thumbnail-strip" aria-label="Uploaded image queue"></div>
+            </div>
+          </article>
+
+          <article id="resultCard" class="image-card result-card" hidden>
+            <div class="card-head">
+              <div>
+                <h2>Compressed Result</h2>
+                <p class="card-subtitle">Use the comparison slider to inspect detail changes</p>
+              </div>
+              <div class="result-tools">
+                <div class="zoom-controls" aria-label="Comparison zoom level">
+                  <button type="button" class="zoom-button" data-zoom="1">1x</button>
+                  <button type="button" class="zoom-button" data-zoom="2">2x</button>
+                  <button type="button" class="zoom-button" data-zoom="3">3x</button>
+                  <button type="button" class="zoom-button" data-zoom="4">4x</button>
+                </div>
+                <span id="resultBadge" class="badge">Ready</span>
+              </div>
+            </div>
+            <div class="image-stage comparison-stage" id="comparisonStage">
+              <div class="compare-image compare-after">
+                <img id="resultPreview" alt="Compressed image preview">
+              </div>
+              <div class="compare-image compare-before">
+                <img id="compareOriginalPreview" alt="Original image preview">
+              </div>
+              <div class="compare-divider" aria-hidden="true">
+                <span></span>
+              </div>
+              <div class="compare-label before-label">Before</div>
+              <div class="compare-label after-label">After</div>
+              <div class="compare-hint">Hover over the image to zoom into details</div>
+              <div id="resultEmpty" class="empty-state">The compressed result will appear here</div>
+            </div>
+            <div class="compare-control">
+              <span>Before</span>
+              <input id="compareSlider" class="compare-slider" type="range" min="0" max="100" value="50" aria-label="Compare original and compressed image">
+              <span>After</span>
+            </div>
+            <dl class="stats-grid">
+              <div><dt>Size</dt><dd id="resultSize">--</dd></div>
+              <div><dt>Dimensions</dt><dd id="resultDimensions">--</dd></div>
+              <div><dt>Reduction</dt><dd id="compressionRatio">--</dd></div>
+            </dl>
+            <div class="thumbnail-section">
+              <div class="thumbnail-head">
+                <span>Compressed Images</span>
+                <span id="resultCount">0 ready</span>
+              </div>
+              <div id="resultQueue" class="thumbnail-strip" aria-label="Compressed image results"></div>
+            </div>
+          </article>
+        </section>
+
+        <aside class="control-panel" aria-label="Compression settings">
+          <form id="settingsForm">
+            <section class="control-group">
+              <div class="section-head">
+                <h2>Target Size</h2>
+                <span id="targetHint">--</span>
+              </div>
+              <input id="targetSize" type="hidden" value="200">
+              <input id="targetUnit" type="hidden" value="1024">
+              <div class="target-control">
+                <div class="target-readout">
+                  <span>Output file target</span>
+                  <strong id="targetDisplay">200 KB</strong>
+                </div>
+                <input id="targetSlider" type="range" min="20" max="5120" step="10" value="200" aria-label="Target size">
+                <div class="preset-row" aria-label="Target size presets">
+                  <button type="button" class="preset-button" data-size="80" data-unit="1024">80 KB</button>
+                  <button type="button" class="preset-button is-active" data-size="200" data-unit="1024">200 KB</button>
+                  <button type="button" class="preset-button" data-size="500" data-unit="1024">500 KB</button>
+                  <button type="button" class="preset-button" data-size="1" data-unit="1048576">1 MB</button>
+                  <button type="button" class="preset-button" data-size="2" data-unit="1048576">2 MB</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="control-group">
+              <h2>Output Format</h2>
+              <div class="segmented" role="radiogroup" aria-label="Output format">
+                <label><input type="radio" name="format" value="image/jpeg" checked><span>JPEG</span></label>
+                <label><input type="radio" name="format" value="image/webp"><span>WebP</span></label>
+                <label><input type="radio" name="format" value="image/png"><span>PNG</span></label>
+              </div>
+            </section>
+
+            <section class="control-group advanced-group">
+              <button id="advancedToggle" type="button" class="advanced-toggle" aria-expanded="false" aria-controls="advancedBody">
+                <span>Advanced Settings</span>
+                <span class="chevron" aria-hidden="true">⌄</span>
+              </button>
+              <div id="advancedBody" class="advanced-body" hidden>
+                <div class="section-head">
+                  <h2>Quality Range</h2>
+                  <span id="qualityValue">45-100</span>
+                </div>
+                <div class="range-row">
+                  <label>
+                    <span>Minimum quality</span>
+                    <input id="qualityMin" type="range" min="1" max="100" value="45">
+                  </label>
+                  <label>
+                    <span>Maximum quality</span>
+                    <input id="qualityMax" type="range" min="1" max="100" value="100">
+                  </label>
+                </div>
+
+                <div class="toggle-row advanced-row">
+                  <div>
+                    <h2>Keep Original Dimensions</h2>
+                    <p>Turn this off to allow resizing when needed to reach the target size.</p>
+                  </div>
+                  <label class="switch">
+                    <input id="preserveSize" type="checkbox">
+                    <span></span>
+                  </label>
+                </div>
+                <div class="inline-inputs">
+                  <label>
+                    <span>Maximum width</span>
+                    <input id="maxWidth" type="number" min="16" step="16" value="2560">
+                  </label>
+                  <label>
+                    <span>Maximum height</span>
+                    <input id="maxHeight" type="number" min="16" step="16" value="2560">
+                  </label>
+                </div>
+
+                <div class="inline-inputs">
+                  <label>
+                    <span>Target tolerance (%)</span>
+                    <input id="tolerance" type="number" min="1" max="25" value="5">
+                  </label>
+                  <label>
+                    <span>JPEG transparency fill</span>
+                    <input id="backgroundColor" type="color" value="#ffffff">
+                  </label>
+                </div>
+                <button id="factoryResetButton" type="button" class="factory-button">Factory Reset Settings</button>
+              </div>
+            </section>
+
+            <div class="actions">
+              <button id="compressButton" type="submit" class="primary-button" disabled>Compress Selected</button>
+              <a id="downloadButton" class="secondary-button disabled" download>Download ZIP</a>
+              <button id="resetButton" type="button" class="danger-button">Upload other assets</button>
+            </div>
+          </form>
+
+          <section class="result-panel" aria-live="polite">
+            <h2>Status</h2>
+            <p id="statusText">Upload an image to begin.</p>
+            <dl class="detail-list">
+              <div><dt>Attempts</dt><dd id="attemptCount">--</dd></div>
+              <div><dt>Output quality</dt><dd id="finalQuality">--</dd></div>
+              <div><dt>Target delta</dt><dd id="targetDelta">--</dd></div>
+              <div><dt>App memory</dt><dd id="memoryUsage">--</dd></div>
+              <div><dt>JS heap</dt><dd id="heapUsage">--</dd></div>
+            </dl>
+            <button id="clearMemoryButton" type="button" class="memory-button">Clear Memory</button>
+          </section>
+        </aside>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
